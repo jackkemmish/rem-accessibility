@@ -1,6 +1,5 @@
-@import './functions/strip-unit';
-@import './mixins/property-rem';
-@import './mixins/to-rem';
+@use './functions/rem' as *;
+@use './mixins/property-rem' as *;
 
 :root {
 	// Colours
@@ -19,11 +18,10 @@
 	--font-weight-extra-bold: 800;
 
 	// Font sizes
-	--base-font-size: 2rem;
-	--heading-font-size: clamp(1rem, -0.875rem + 8.333vw, 2rem);
-	--subtitle-font-size: clamp(1rem, -0.875rem + 7.333vw, 1.3rem);
-	--form-response-font-size: clamp(1rem, -0.875rem + 8.333vw, 1.2rem);
-	--link-font-size: clamp(#{rem(16px)}, 4vw, #{rem(33px)});
+	// Fluid sizes mix rem and vw, so they still respond to the user's font size
+	--base-font-size: #{rem(20px)};
+	--link-font-size: clamp(#{rem(16px)}, #{rem(6px)} + 3vw, #{rem(33px)});
+	--display-font-size: clamp(#{rem(52px)}, #{rem(40px)} + 2.5vw, #{rem(72px)});
 }
 
 *,
@@ -36,9 +34,10 @@
 
 html {
 	box-sizing: border-box;
-	overflow-x: hidden;
-	/* 62.5% of 16px browser font size is 10px */
-	font-size: 62.5%;
+	/*
+		No font-size here on purpose. The root keeps whatever size the user has
+		chosen in their browser, which is 16px unless they have changed it.
+	*/
 }
 
 body {
@@ -87,5 +86,5 @@ main {
 }
 
 .display-title {
-	font-size: clamp(#{rem(52px)}, 6vw, #{rem(72px)});
+	font-size: var(--display-font-size);
 }

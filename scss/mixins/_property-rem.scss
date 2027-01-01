@@ -1,41 +1,24 @@
 /*
-	This mixin is used for whole style properties e.g.
+	Converts every `px` value in a property to `rem`, and leaves anything else
+	(0, auto, percentages, existing rem values) as it is.
 
-	@include propertyRem(padding, 24px 24px 24px 24px);
-	@include propertyRem(margin, 12px 24px);
-
-	Pass in pixel values as the second argument and it will convert to `rem` units to keep the sizing
-	accessible based on the users default browser font size.
+	@include propertyRem(padding, 24px);
+	@include propertyRem(margin, 12px auto);
 */
 
+@use 'sass:list';
+@use '../functions/rem' as *;
+
 @mixin propertyRem($property, $values) {
-	$px: ();
-	$rem: ();
+	$result: ();
 
 	@each $value in $values {
-		@if $value == 0 or $value == auto {
-			$px: append($px, $value);
-			$rem: append($rem, $value);
-		} @else {
-			$unit: unit($value);
-			$val: stripUnit($value);
-
-			@if $unit == "px" {
-				$px: append($px, $value);
-				$rem: append($rem, (calc($val / 10) + rem));
-			}
-
-			@if $unit == "rem" {
-				$px: append($px, ($val * 10 + px));
-				$rem: append($rem, $value);
-			}
+		@if type-of($value) == 'number' and unit($value) == 'px' {
+			$value: rem($value);
 		}
+
+		$result: list.append($result, $value, space);
 	}
 
-	@if $px == $rem {
-		#{$property}: $px;
-	} @else {
-		#{$property}: $px;
-		#{$property}: $rem;
-	}
+	#{$property}: $result;
 }
