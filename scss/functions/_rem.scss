@@ -1,0 +1,25 @@
+/*
+	Converts a `px` value to `rem`, based on the browser default of 1rem = 16px.
+
+	font-size: rem(20px);      // 1.25rem
+	margin-bottom: rem(24px);  // 1.5rem
+
+	@param {Number} $value - Value in px
+	@return {Number} - Value in rem
+*/
+
+@use 'sass:math';
+
+$browser-default: 16px;
+
+@function rem($value) {
+	@if $value == 0 {
+		@return 0;
+	}
+
+	@if type-of($value) != 'number' or unit($value) != 'px' {
+		@error 'rem() expects a px value, but got `#{$value}`.';
+	}
+
+	@return math.div($value, $browser-default) * 1rem;
+}
