@@ -2,31 +2,52 @@
 
 # REM Accessibility
 
-This is an example for using `rem` as a font size, or other sizes with the 62.5% font base font size trick.
+An example of sizing text and spacing in `rem` without changing the root font size, using a small Sass function to convert from `px`.
 
-It also has a couple of `mixins` to help converting a `px` unit to a `rem` unit.
+[View the demo](https://thriving-twilight-992296.netlify.app/)
 
-Look in the `styles.scss` file for the use case example, and the `mixins` can be found in the `mixins` folder.
+## Why rem?
 
-## Initial set up
+People can set a larger default font size in their browser. Text sized in `px` ignores that setting. Text sized in `rem` follows it.
+
+## Why not 62.5%?
+
+This repo used to set `html { font-size: 62.5%; }`, which makes `1rem` equal `10px` so the maths is easier.
+
+That isn't an accessibility failure. Because it's a percentage, text still scales with the user's setting. The version that does break it is a fixed size, such as `html { font-size: 10px; }`.
+
+I've moved away from 62.5% because:
+
+- **Mistakes make text tiny.** Any text you forget to size back up is shown at `10px` rather than `16px`.
+- **It affects other people's code.** Third-party components that use `rem` expect `1rem` to be `16px`, so they shrink.
+- **Sass can do the maths.** You can still write `px` values from a design and get `rem` in the output.
+
+## Usage
+
+```scss
+@use './functions/rem' as *;
+@use './mixins/property-rem' as *;
+
+.card {
+	font-size: rem(20px);                 // 1.25rem
+	@include propertyRem(margin, 24px auto); // 1.5rem auto
+}
+```
+
+For fluid text, mix `rem` with `vw`. Text sized only in `vw` doesn't respond to the user's font size.
+
+```scss
+font-size: clamp(#{rem(16px)}, #{rem(6px)} + 3vw, #{rem(33px)});
+```
+
+## Try it
+
+Change the default font size in your browser settings, for example in Chrome under Settings > Appearance > Font size, then reload the demo.
+
+## Run it locally
 
 ```
 nvm use && yarn && yarn dev
 ```
 
-#### Yarn dev
-
-```
-yarn dev
-```
-
-#### Yarn build
-
-```
-yarn build
-```
-
-###### Notes
-
-- Uses [Parcel.js](https://parceljs.org/docs/) for bundling.
-- Hosted on Netlify - [View here](https://thriving-twilight-992296.netlify.app/)
+Use `yarn build` for a production build. The project is bundled with [Parcel](https://parceljs.org/docs/).
